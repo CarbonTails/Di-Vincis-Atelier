@@ -44,7 +44,7 @@ Project skills live under `.cursor/skills/<name>/SKILL.md`. Each skill has a mat
 slash command at `.cursor/commands/<name>.md` that delegates to the skill file.
 
 Invoke in Agent chat with `/` followed by the skill name, for example
-`/grill-with-docs`, `/tdd`, or `/review-code`. Run
+`/humanizer`, `/karpathy-guidelines`, or `/executive-briefing`. Run
 `.cursor/scripts/validate-skills.sh` to verify frontmatter and command parity.
 
 Cloud note: cursor.com/agents loads repo skills from `.cursor/skills/`. Skills are

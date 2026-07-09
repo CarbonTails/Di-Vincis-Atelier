@@ -71,6 +71,12 @@ def command_description_field(frontmatter: str) -> Optional[str]:
     return f"description: {json.dumps(description, ensure_ascii=False)}"
 
 
+def is_generated_wrapper(command_file: Path) -> bool:
+    marker = "Read and follow `.cursor/skills/"
+    return marker in command_file.read_text(encoding="utf-8")
+
+
+skill_names = set()
 for skill_file in sorted(skills_root.glob("*/SKILL.md")):
     frontmatter = read_frontmatter(skill_file)
     name = scalar_field(frontmatter, "name")
@@ -84,6 +90,7 @@ for skill_file in sorted(skills_root.glob("*/SKILL.md")):
             f"ERROR: {skill_file} name '{name}' must match folder '{folder}'"
         )
 
+    skill_names.add(name)
     command_path = commands_root / f"{name}.md"
     command_path.write_text(
         f"""---
@@ -97,5 +104,16 @@ Read and follow `.cursor/skills/{name}/SKILL.md` completely.
     )
     print(f"Wrote {command_path.relative_to(commands_root.parent.parent)}")
 
-print(f"Synced {len(list(skills_root.glob('*/SKILL.md')))} command wrapper(s).")
+pruned = 0
+for command_file in sorted(commands_root.glob("*.md")):
+    if command_file.stem in skill_names:
+        continue
+    if not is_generated_wrapper(command_file):
+        print(f"Skipping non-generated command {command_file.name} (no matching skill)")
+        continue
+    command_file.unlink()
+    pruned += 1
+    print(f"Pruned orphaned command {command_file.relative_to(commands_root.parent.parent)}")
+
+print(f"Synced {len(skill_names)} command wrapper(s); pruned {pruned} orphan(s).")
 PY

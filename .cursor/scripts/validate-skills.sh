@@ -94,6 +94,7 @@ Read and follow `.cursor/skills/{name}/SKILL.md` completely.
 
 
 skill_files = sorted(skills_root.glob("*/SKILL.md"))
+skill_names = set()
 for skill_file in skill_files:
     frontmatter = read_frontmatter(skill_file)
     if frontmatter is None:
@@ -103,6 +104,8 @@ for skill_file in skill_files:
     name = scalar_field(frontmatter, "name")
     description = command_description_field(frontmatter)
     folder_name = skill_file.parent.name
+    if name:
+        skill_names.add(name)
 
     if not name:
         error(f"{skill_file} is missing required frontmatter field: name")
@@ -127,6 +130,13 @@ for skill_file in skill_files:
     wanted_command = expected_command(name, description)
     if actual_command != wanted_command:
         error(f"{command_file} is out of sync with {skill_file}; run .cursor/scripts/sync-skill-commands.sh")
+
+for command_file in sorted(commands_root.glob("*.md")):
+    if command_file.stem not in skill_names:
+        error(
+            f"orphaned slash command {command_file} has no matching skill; "
+            f"delete it or run .cursor/scripts/sync-skill-commands.sh"
+        )
 
 print(f"Validated {len(skill_files)} skill(s) under {skills_root}")
 
